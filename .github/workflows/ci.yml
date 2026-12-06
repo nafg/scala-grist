@@ -17,14 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: coursier/cache-action@v6
-      - uses: coursier/setup-action@v1
-        with:
-          jvm: temurin:17
-          apps: mill
 
       - name: Test
         run: |
-          mill --no-server --jobs 0 __.compile
+          ./mill --no-daemon --jobs 0 __.compile
 
   publish:
     runs-on: ubuntu-latest
@@ -34,15 +30,15 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: coursier/cache-action@v6
-      - uses: coursier/setup-action@v1
-        with:
-          jvm: adopt:8
-          apps: mill
 
       - name: Publish
-        run: mill --no-server --jobs 0 io.kipp.mill.ci.release.ReleaseModule/publishAll
+        # Mill base64-decodes MILL_PGP_SECRET_BASE64 with a decoder that rejects line breaks,
+        # so strip any whitespace the PGP_SECRET secret may contain.
+        run: |
+          export MILL_PGP_SECRET_BASE64="$(printf '%s' "$PGP_SECRET" | tr -d '[:space:]')"
+          ./mill --no-daemon --jobs 0 mill.javalib.SonatypeCentralPublishModule/
         env:
-          PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
           PGP_SECRET: ${{ secrets.PGP_SECRET }}
-          SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
-          SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          MILL_PGP_PASSPHRASE: ${{ secrets.PGP_PASSPHRASE }}
+          MILL_SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+          MILL_SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}

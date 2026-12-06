@@ -1,18 +1,20 @@
-import $ivy.`io.chris-kipp::mill-ci-release::0.3.0`
-import $ivy.`io.github.nafg.scalac-options::scalac-options:0.3.0`
-import de.tobiasroeser.mill.vcs.version.VcsVersion
-import io.kipp.mill.ci.release.CiReleaseModule
+//| mill-jvm-version: 17
+//| mvnDeps:
+//| - io.github.nafg.scalac-options::scalac-options:0.7.0
+package build
+
+import mill.*
+import mill.scalalib.*
 import mill.scalalib.publish.{Developer, License, PomSettings, VersionControl}
 import mill.scalalib.scalafmt.ScalafmtModule
-import mill.scalalib.{DepSyntax, ScalaModule}
-import mill.{Agg, Cross, T}
+import mill.util.VcsVersion
 import io.github.nafg.scalacoptions.{ScalacOptions, WarningsConfig, options}
 
 val scala3   = "3.4.3"
 val scala213 = "2.13.18"
 
 object core      extends Cross[CoreModule](scala3, scala213)
-trait CoreModule extends Cross.Module[String] with ScalaModule with CiReleaseModule with ScalafmtModule {
+trait CoreModule extends Cross.Module[String] with ScalaModule with PublishModule with ScalafmtModule {
   override def scalaVersion = crossValue
 
   override def scalacOptions =
@@ -30,12 +32,12 @@ trait CoreModule extends Cross.Module[String] with ScalaModule with CiReleaseMod
         )
       )
 
-  override def ivyDeps =
-    Agg(ivy"io.circe::circe-parser:0.14.17", ivy"io.circe::circe-generic:0.14.17", ivy"dev.zio::zio-http:3.3.3")
+  override def mvnDeps =
+    Seq(mvn"io.circe::circe-parser:0.14.17", mvn"io.circe::circe-generic:0.14.17", mvn"dev.zio::zio-http:3.3.3")
 
   override def artifactName = "grist-core"
 
-  override def publishVersion: T[String] = T {
+  override def publishVersion: T[String] = Task {
     VcsVersion
       .vcsState()
       .format(dirtyHashDigits = 0, untaggedSuffix = "-SNAPSHOT")

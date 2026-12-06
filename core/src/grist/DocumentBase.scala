@@ -15,6 +15,23 @@ trait DocumentBase {
 
     def addRecordRaw(record: Map[String, Json]): Task[Int]
 
+    /** For each record, updates the record whose columns match `require`, or adds one if none matches. Fails if a
+      * `require` sets no columns.
+      *
+      * @param onMany
+      *   which records to update when several match
+      * @return
+      *   for each given record, in the same order, the records it updated or added; empty when several matched and
+      *   `onMany` is [[RecordWithRequire.OnMany.None]]
+      */
+    def addOrUpdateRecords(
+      records: Seq[RecordWithRequire[A]],
+      onMany: RecordWithRequire.OnMany = RecordWithRequire.OnMany.First
+    ): Task[List[List[Reference[A]]]]
+
+    /** Sets the fields of the records with the given ids. Columns whose fields encode to null are left unchanged. */
+    def updateRecords(records: Seq[Record[A]]): Task[Unit]
+
     def deleteRecords(ids: Set[Reference[A]]): Task[Unit]
   }
 }

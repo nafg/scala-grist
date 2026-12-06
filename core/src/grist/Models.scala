@@ -26,6 +26,21 @@ object Models {
     implicit val codecRecordsWithoutId: Codec[RecordsWithoutId] = deriveCodec
   }
 
+  case class RecordWithRequire(require: Map[String, Json], fields: Map[String, Json])
+  object RecordWithRequire {
+    implicit val codecRecordWithRequire: Codec[RecordWithRequire] = deriveCodec
+  }
+
+  case class RecordsWithRequire(records: List[RecordWithRequire])
+  object RecordsWithRequire {
+    implicit val codecRecordsWithRequire: Codec[RecordsWithRequire] = deriveCodec
+  }
+
+  case class AddOrUpdateResult(recordIds: List[List[Int]], addRecordIds: List[Int], updateRecordIds: List[List[Int]])
+  object AddOrUpdateResult {
+    implicit val codecAddOrUpdateResult: Codec[AddOrUpdateResult] = deriveCodec
+  }
+
   case class RecordWithoutFields(id: Int)
   object RecordWithoutFields {
     implicit val codecRecordWithoutFields: Codec[RecordWithoutFields] = deriveCodec

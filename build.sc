@@ -8,7 +8,10 @@ import mill.scalalib.{DepSyntax, ScalaModule}
 import mill.{Agg, Cross, T}
 import io.github.nafg.scalacoptions.{ScalacOptions, WarningsConfig, options}
 
-object core      extends Cross[CoreModule]("3.4.2", "2.13.14")
+val scala3   = "3.4.2"
+val scala213 = "2.13.14"
+
+object core      extends Cross[CoreModule](scala3, scala213)
 trait CoreModule extends Cross.Module[String] with ScalaModule with CiReleaseModule with ScalafmtModule {
   override def scalaVersion = crossValue
 

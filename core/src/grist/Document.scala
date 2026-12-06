@@ -41,7 +41,8 @@ class Document(gristClient: GristClient, docId: String) extends DocumentBase {
       getRecordsById(Set(id))
         .flatMap(response => ZIO.getOrFail(response.lastOption).map(_.fields))
 
-    private def columnValues(a: A): Map[String, Json] = a.asJson.asObject.map(_.toMap).getOrElse(Map.empty)
+    private def columnValues(a: A): Map[String, Json] =
+      a.asJson.asObject.map(_.filter { case (_, value) => !value.isNull }.toMap).getOrElse(Map.empty)
 
     override def addRecords(records: Seq[A]): Task[List[Reference[A]]] =
       for {
@@ -72,9 +73,13 @@ class Document(gristClient: GristClient, docId: String) extends DocumentBase {
       } yield result.recordIds.map(_.map(Reference[A](_)))
 
     override def updateRecords(records: Seq[Record[A]]): Task[Unit] =
-      tableApi.records.update(Models.Records(records.toList.map { case Record(id, fields) =>
-        Models.Record(id, columnValues(fields))
-      }))
+      // Grist rejects an update request whose records don't all set the same columns
+      ZIO.foreachDiscard(
+        records.toList
+          .map { case Record(id, fields) => Models.Record(id, columnValues(fields)) }
+          .groupBy(_.fields.keySet)
+          .values
+      )(group => tableApi.records.update(Models.Records(group)))
 
     override def deleteRecords(ids: Set[Reference[A]]): Task[Unit] =
       for {

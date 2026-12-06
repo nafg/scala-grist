@@ -29,7 +29,11 @@ trait DocumentBase {
       onMany: RecordWithRequire.OnMany = RecordWithRequire.OnMany.First
     ): Task[List[List[Reference[A]]]]
 
-    /** Sets the fields of the records with the given ids. Columns whose fields encode to null are left unchanged. */
+    /** Sets the fields of the records with the given ids. Columns whose fields encode to null are left unchanged.
+      *
+      * Records that set different columns are updated in separate requests, in no defined order, so if this fails, some
+      * of the records may have been updated.
+      */
     def updateRecords(records: Seq[Record[A]]): Task[Unit]
 
     def deleteRecords(ids: Set[Reference[A]]): Task[Unit]

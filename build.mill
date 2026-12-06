@@ -1,3 +1,4 @@
+//| mill-jvm-version: 17
 //| mvnDeps:
 //| - io.github.nafg.scalac-options::scalac-options:0.7.0
 package build

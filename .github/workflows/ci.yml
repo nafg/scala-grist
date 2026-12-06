@@ -17,9 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: coursier/cache-action@v6
-      - uses: coursier/setup-action@v1
-        with:
-          jvm: temurin:17
 
       - name: Test
         run: |
@@ -33,9 +30,6 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: coursier/cache-action@v6
-      - uses: coursier/setup-action@v1
-        with:
-          jvm: temurin:17
 
       - name: Publish
         # Mill base64-decodes MILL_PGP_SECRET_BASE64 with a decoder that rejects line breaks,

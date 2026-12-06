@@ -8,7 +8,7 @@ import mill.scalalib.{DepSyntax, ScalaModule}
 import mill.{Agg, Cross, T}
 import io.github.nafg.scalacoptions.{ScalacOptions, WarningsConfig, options}
 
-val scala3   = "3.4.3"
+val scala3   = "3.10.1"
 val scala213 = "2.13.18"
 
 object core      extends Cross[CoreModule](scala3, scala213)

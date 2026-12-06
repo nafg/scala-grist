@@ -96,7 +96,7 @@ object Models {
 
   sealed trait RecalcWhen
   // noinspection ScalaUnusedSymbol
-  object RecalcWhen    {
+  object RecalcWhen {
     private case object OnNewRecordsOrRecalcDepsChange extends RecalcWhen
     private case object Never                          extends RecalcWhen
     private case object OnNewRecordsOrDataChange       extends RecalcWhen
@@ -195,7 +195,7 @@ object Models {
     recalcDeps: Option[RefList],
     colRef: Int
   )
-  object GetFields     {
+  object GetFields {
     implicit val decodeGetFields: Decoder[GetFields] = deriveDecoder
   }
 

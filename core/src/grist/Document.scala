@@ -41,10 +41,13 @@ class Document(gristClient: GristClient, docId: String) extends DocumentBase {
       getRecordsById(Set(id))
         .flatMap(response => ZIO.getOrFail(response.lastOption).map(_.fields))
 
+    private def columnValues(a: A): Map[String, Json] =
+      a.asJson.asObject.map(_.filter { case (_, value) => !value.isNull }.toMap).getOrElse(Map.empty)
+
     override def addRecords(records: Seq[A]): Task[List[Reference[A]]] =
       for {
         ids <- tableApi.records.add(Models.RecordsWithoutId(records.toList.map { a =>
-                 Models.RecordWithoutId(a.asJson.asObject.map(_.toMap).getOrElse(Map.empty))
+                 Models.RecordWithoutId(columnValues(a))
                }))
       } yield ids.records.map { case Models.RecordWithoutFields(id) =>
         Reference[A](id)
@@ -55,6 +58,28 @@ class Document(gristClient: GristClient, docId: String) extends DocumentBase {
         results <- tableApi.records.add(Models.RecordsWithoutId(List(Models.RecordWithoutId(record))))
         result  <- ZIO.getOrFail(results.records.headOption)
       } yield result.id
+
+    override def addOrUpdateRecords(
+      records: Seq[RecordWithRequire[A]],
+      onMany: RecordWithRequire.OnMany
+    ): Task[List[List[Reference[A]]]] =
+      for {
+        result <- tableApi.records.addOrUpdate(
+                    Models.RecordsWithRequire(records.toList.map { case RecordWithRequire(require, fields) =>
+                      Models.RecordWithRequire(columnValues(require), columnValues(fields))
+                    }),
+                    onMany
+                  )
+      } yield result.recordIds.map(_.map(Reference[A](_)))
+
+    override def updateRecords(records: Seq[Record[A]]): Task[Unit] =
+      // Grist rejects an update request whose records don't all set the same columns
+      ZIO.foreachDiscard(
+        records.toList
+          .map { case Record(id, fields) => Models.Record(id, columnValues(fields)) }
+          .groupBy(_.fields.keySet)
+          .values
+      )(group => tableApi.records.update(Models.Records(group)))
 
     override def deleteRecords(ids: Set[Reference[A]]): Task[Unit] =
       for {

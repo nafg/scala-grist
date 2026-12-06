@@ -23,6 +23,18 @@ class GristClient(client: Client) extends Api(client) {
 
             def add(records: Models.RecordsWithoutId): Task[Models.RecordsWithoutFields] =
               postJson[Models.RecordsWithoutId, Models.RecordsWithoutFields](records)
+
+            def addOrUpdate(
+              records: Models.RecordsWithRequire,
+              onMany: RecordWithRequire.OnMany
+            ): Task[Models.AddOrUpdateResult] =
+              putJson[Models.RecordsWithRequire, Models.AddOrUpdateResult](
+                records,
+                QueryParams("onmany" -> onMany.value)
+              )
+
+            def update(records: Models.Records): Task[Unit] =
+              patchJson[Models.Records, Unit](records)
           }
 
           object data extends WithPath("data") {

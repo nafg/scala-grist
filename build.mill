@@ -33,7 +33,7 @@ trait CoreModule extends Cross.Module[String] with ScalaModule with PublishModul
       )
 
   override def mvnDeps =
-    Seq(mvn"io.circe::circe-parser:0.14.17", mvn"io.circe::circe-generic:0.14.17", mvn"dev.zio::zio-http:3.3.3")
+    Seq(mvn"io.circe::circe-parser:0.14.17", mvn"io.circe::circe-generic:0.14.17", mvn"dev.zio::zio-http:3.12.0")
 
   override def artifactName = "grist-core"
 
